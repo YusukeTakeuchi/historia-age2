@@ -5,46 +5,47 @@ import { WBK, type EntityId } from 'wikibase-sdk'
 import type { Person, DateParts } from './types'
 import { parseWikidataTime } from './domain'
 
-const wbk = WBK({ instance: 'https://www.wikidata.org' })
+const wbk = WBK({ instance: 'https://www.wikidata.org', sparqlEndpoint: 'https://query.wikidata.org/sparql' })
 
 export type Suggestion = { id: string; label: string; description?: string }
 
 export async function searchPersons(query: string, limit = 20, language = 'ja'): Promise<Suggestion[]> {
-  // First, search items by label (type=item). Then filter to humans (P31=Q5).
-  const url = wbk.searchEntities({ search: query, limit, language, type: 'item' })
+  if (!query.trim()) return []
+  const lit = sparqlLiteral(query.trim())
+  const langs = `${language},en`
+  const sparql = `
+SELECT ?item ?itemLabel ?itemDescription ?num WHERE {
+  SERVICE wikibase:mwapi {
+    bd:serviceParam wikibase:api "EntitySearch" .
+    bd:serviceParam wikibase:endpoint "www.wikidata.org" .
+    bd:serviceParam mwapi:search ${lit} .
+    bd:serviceParam mwapi:language "${language}" .
+    ?item wikibase:apiOutputItem mwapi:item .
+    ?num wikibase:apiOrdinal true .
+  }
+  ?item wdt:P31 wd:Q5 .
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "${langs}". }
+}
+ORDER BY ?num
+LIMIT ${limit}
+`
+  const url = wbk.sparqlQuery(sparql)
   const res = await fetch(url)
-  if (!res.ok) throw new Error(`Search failed: ${res.status}`)
+  if (!res.ok) throw new Error(`SPARQL search failed: ${res.status}`)
   const data = await res.json()
-  const hits: { id: string }[] = data.search ?? []
-  const ids = hits.map((h) => h.id)
-  if (!ids.length) return []
-
-  const entUrl = wbk.getEntities({
-    ids: ids as unknown as EntityId[],
-    languages: [language, 'en'],
-    props: ['claims', 'labels', 'descriptions'],
+  const bindings: any[] = data?.results?.bindings ?? []
+  return bindings.map((b) => {
+    const uri: string = b.item?.value
+    const id = uri?.split('/').pop() || ''
+    const label: string = b.itemLabel?.value || id
+    const description: string | undefined = b.itemDescription?.value
+    return { id, label, description }
   })
-  const eRes = await fetch(entUrl)
-  if (!eRes.ok) throw new Error(`getEntities failed: ${eRes.status}`)
-  const eData = await eRes.json()
-  const entities = eData.entities || {}
+}
 
-  const isHuman = (e: any) => {
-    const claims = e?.claims?.['P31'] as any[] | undefined
-    if (!claims) return false
-    return claims.some((c) => c?.mainsnak?.datavalue?.value?.id === 'Q5')
-  }
-
-  const out: Suggestion[] = []
-  for (const id of ids) {
-    const e = entities[id]
-    if (!e) continue
-    if (!isHuman(e)) continue
-    const label = e.labels?.[language]?.value ?? e.labels?.['en']?.value ?? id
-    const description = e.descriptions?.[language]?.value ?? e.descriptions?.['en']?.value
-    out.push({ id, label, description })
-  }
-  return out
+function sparqlLiteral(s: string): string {
+  // Use JSON stringification to escape quotes/backslashes safely for SPARQL string literal
+  return JSON.stringify(s)
 }
 
 export async function getPersons(ids: string[], language = 'ja'): Promise<Person[]> {
