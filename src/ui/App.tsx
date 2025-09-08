@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import AsyncSelect from 'react-select/async'
 import type { Person } from '../types'
 import { searchPersons, getPersons, type Suggestion } from '../wikidata'
-import { cellFor, formatCell, yearString, ageAtDate } from '../domain'
+import { cellFor, formatCell, yearString, ageAtDate, type Cell } from '../domain'
 
 function parseYears(input: string): number[] {
   const ys = input
@@ -126,7 +126,11 @@ function Results({ years, people }: { years: number[]; people: Person[] }) {
             <td>{formatDeath(p)}</td>
             {years.map((y) => {
               const c = cellFor(p, y)
-              return <td key={y}>{formatCell(c)}</td>
+              return (
+                <td key={y} className={cellClass(c)}>
+                  {formatCell(c)}
+                </td>
+              )
             })}
           </tr>
         ))}
@@ -143,4 +147,15 @@ function formatDeath(p: Person): string {
     return `${y}（享年${a}）`
   }
   return y
+}
+
+function cellClass(cell: Cell): string {
+  switch (cell.kind) {
+    case 'unborn':
+      return 'cell-unborn'
+    case 'alive':
+      return 'cell-alive'
+    case 'dead':
+      return 'cell-dead'
+  }
 }
