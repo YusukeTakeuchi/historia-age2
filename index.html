@@ -19,24 +19,8 @@
   </head>
   <body>
     <h1>年齢タイムライン</h1>
-    <div class="row">
-      <label>年（カンマ区切り）</label>
-      <input id="years-input" type="text" size="40" placeholder="1980, 2000, 2024" />
-      <button id="years-apply">反映</button>
-      <span id="years-pills"></span>
-    </div>
+    <div id="root"></div>
 
-    <div class="row">
-      <label>人物検索</label>
-      <input id="person-input" type="text" size="40" placeholder="名前を入力" />
-      <div id="suggestions" class="small"></div>
-    </div>
-
-    <div id="selected" class="small muted"></div>
-
-    <div id="results"></div>
-
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
   </html>
-
