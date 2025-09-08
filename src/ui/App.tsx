@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import AsyncSelect from 'react-select/async'
 import type { Person } from '../types'
 import { searchPersons, getPersons, type Suggestion } from '../wikidata'
 import { cellFor, formatCell, yearString, ageAtDate } from '../domain'
@@ -18,51 +19,28 @@ export function App() {
   const [years, setYears] = useState<number[]>([])
   const [people, setPeople] = useState<Person[]>([])
 
-  // suggestions
-  const [q, setQ] = useState('')
-  const [suggests, setSuggests] = useState<Suggestion[]>([])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  // react-select does async loading; no manual suggestion state needed
 
   const pills = useMemo(() => years.map((y) => (
     <span key={y} className="pill">{y}</span>
   )), [years])
 
-  useEffect(() => {
-    const h = setTimeout(async () => {
-      if (!q) { setSuggests([]); setError(null); return }
-      try {
-        setLoading(true)
-        const items = await searchPersons(q)
-        setSuggests(items)
-        setError(null)
-      } catch (e) {
-        setError((e as Error).message)
-      } finally {
-        setLoading(false)
-      }
-    }, 200)
-    return () => clearTimeout(h)
-  }, [q])
-
   async function addBySuggestion(s: Suggestion) {
-    try {
-      setLoading(true)
-      const [p] = await getPersons([s.id])
-      if (p) {
-        setPeople((prev) => {
-          const map = new Map(prev.map((x) => [x.id, x]))
-          map.set(p.id, p)
-          return Array.from(map.values())
-        })
-      }
-      setQ('')
-      setSuggests([])
-    } catch (e) {
-      setError((e as Error).message)
-    } finally {
-      setLoading(false)
+    const [p] = await getPersons([s.id])
+    if (p) {
+      setPeople((prev) => {
+        const map = new Map(prev.map((x) => [x.id, x]))
+        map.set(p.id, p)
+        return Array.from(map.values())
+      })
     }
+  }
+
+  type Option = { value: string; label: string; description?: string }
+  const loadOptions = async (inputValue: string): Promise<Option[]> => {
+    if (!inputValue) return []
+    const items = await searchPersons(inputValue)
+    return items.map((s) => ({ value: s.id, label: s.label, description: s.description }))
   }
 
   return (
@@ -74,17 +52,29 @@ export function App() {
         <span id="years-pills">{pills}</span>
       </div>
 
-      <div className="row">
-        <label>人物検索</label>
-        <input value={q} onChange={(e) => setQ(e.target.value)} size={40} placeholder="名前を入力" />
-        <div className="small" style={{ minWidth: 240 }}>
-          {loading && <span className="muted">検索中…</span>}
-          {!loading && error && <span className="muted">検索失敗: {error}</span>}
-          {!loading && !error && suggests.map((s) => (
-            <div key={s.id} onClick={() => addBySuggestion(s)} style={{ cursor: 'pointer', padding: '4px 0' }}>
-              {s.label} <span className="muted small">{s.description || ''}</span>
-            </div>
-          ))}
+      <div className="row" style={{ alignItems: 'flex-start' }}>
+        <label style={{ marginTop: 6 }}>人物検索</label>
+        <div style={{ width: 400 }}>
+          <AsyncSelect
+            cacheOptions
+            defaultOptions={false}
+            loadOptions={loadOptions}
+            placeholder="名前を入力"
+            noOptionsMessage={() => '候補なし'}
+            loadingMessage={() => '検索中…'}
+            onChange={(opt) => {
+              const o = opt as Option | null
+              if (o) addBySuggestion({ id: o.value, label: o.label, description: o.description })
+            }}
+            formatOptionLabel={(opt: Option) => (
+              <div>
+                {opt.label} <span className="muted small">{opt.description || ''}</span>
+              </div>
+            )}
+            styles={{
+              menu: (base) => ({ ...base, zIndex: 10 }),
+            }}
+          />
         </div>
       </div>
 

@@ -12,7 +12,8 @@
   "dependencies": {
     "wikibase-sdk": "*",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "react-select": "*"
   },
   "devDependencies": {
     "typescript": "^5.5.0",
