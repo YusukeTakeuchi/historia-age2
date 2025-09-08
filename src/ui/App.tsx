@@ -67,7 +67,18 @@ export function App() {
     <div>
       <div className="row">
         <label>年（カンマ区切り）</label>
-        <input value={yearsInput} onChange={(e) => setYearsInput(e.target.value)} size={40} placeholder="例: 1980, 2000, 2024, -43 (BCE 44)" />
+        <input
+          value={yearsInput}
+          onChange={(e) => setYearsInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              setYears(parseYears(yearsInput))
+              e.preventDefault()
+            }
+          }}
+          size={40}
+          placeholder="例: 1980, 2000, 2024, -43 (BCE 44)"
+        />
         <button onClick={() => setYears(parseYears(yearsInput))}>反映</button>
         <span id="years-pills">{pills}</span>
       </div>
