@@ -37,11 +37,30 @@ export function App() {
   }
 
   type Option = { value: string; label: string; description?: string }
-  const loadOptions = async (inputValue: string): Promise<Option[]> => {
+  const loadOptionsRaw = async (inputValue: string): Promise<Option[]> => {
     if (!inputValue) return []
     const items = await searchPersons(inputValue)
     return items.map((s) => ({ value: s.id, label: s.label, description: s.description }))
   }
+
+  const loadOptions = useMemo(() => {
+    let t: ReturnType<typeof setTimeout> | undefined
+    let pendingReject: ((reason?: any) => void) | null = null
+    return (inputValue: string) => {
+      if (t) clearTimeout(t)
+      if (pendingReject) {
+        pendingReject(new Error('debounced'))
+        pendingReject = null
+      }
+      return new Promise<Option[]>((resolve, reject) => {
+        pendingReject = reject
+        t = setTimeout(() => {
+          pendingReject = null
+          loadOptionsRaw(inputValue).then(resolve, reject)
+        }, 500)
+      })
+    }
+  }, [])
 
   return (
     <div>
