@@ -67,7 +67,6 @@ export function App() {
 
   return (
     <div>
-      <h1>年齢タイムライン</h1>
       <div className="row">
         <label>年（カンマ区切り）</label>
         <input value={yearsInput} onChange={(e) => setYearsInput(e.target.value)} size={40} placeholder="1980, 2000, 2024" />
