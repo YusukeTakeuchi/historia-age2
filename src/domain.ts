@@ -60,3 +60,7 @@ export function formatCell(cell: Cell): string {
   }
 }
 
+export function yearString(d?: DateParts | null): string {
+  return d && Number.isFinite(d.year) ? String(d.year) : '—'
+}
+

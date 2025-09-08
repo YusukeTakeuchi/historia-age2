@@ -1,6 +1,6 @@
 import { searchPersons, getPersons, type Suggestion } from './wikidata'
 import { state, setYearsFromInput, addPersons } from './state'
-import { cellFor, formatCell } from './domain'
+import { cellFor, formatCell, yearString } from './domain'
 
 const yearsInput = document.getElementById('years-input') as HTMLInputElement
 const yearsApply = document.getElementById('years-apply') as HTMLButtonElement
@@ -29,7 +29,9 @@ function renderResults() {
     results.innerHTML = '<div class="muted">年と人物を入力してください</div>'
     return
   }
-  const head = `<thead><tr><th>人物\\年</th>${state.years.map((y) => `<th>${y}</th>`).join('')}</tr></thead>`
+  const head = `<thead><tr><th>人物\\年</th><th>生年</th><th>没年</th>${state.years
+    .map((y) => `<th>${y}</th>`)
+    .join('')}</tr></thead>`
   const bodyRows = state.persons
     .map((p) => {
       const tds = state.years
@@ -38,7 +40,9 @@ function renderResults() {
           return `<td>${formatCell(c)}</td>`
         })
         .join('')
-      return `<tr><th>${escapeHtml(p.label)}</th>${tds}</tr>`
+      const birth = yearString(p.birth)
+      const death = yearString(p.death)
+      return `<tr><th>${escapeHtml(p.label)}</th><td>${birth}</td><td>${death}</td>${tds}</tr>`
     })
     .join('')
   results.innerHTML = `<table>${head}<tbody>${bodyRows}</tbody></table>`
@@ -105,4 +109,3 @@ function bindSuggestionClicks(items: Suggestion[]) {
 }
 
 render()
-
