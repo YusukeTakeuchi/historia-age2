@@ -19,6 +19,7 @@ export function App() {
   const [yearsInput, setYearsInput] = useState(defaultYears)
   const [years, setYears] = useState<number[]>(() => parseYears(defaultYears))
   const [people, setPeople] = useState<Person[]>([])
+  const [opMode, setOpMode] = useState(false)
 
   // react-select does async loading; no manual suggestion state needed
 
@@ -62,6 +63,32 @@ export function App() {
       })
     }
   }, [])
+
+  function removePerson(id: string) {
+    setPeople((prev) => prev.filter((p) => p.id !== id))
+  }
+
+  function moveUp(id: string) {
+    setPeople((prev) => {
+      const idx = prev.findIndex((p) => p.id === id)
+      if (idx <= 0) return prev
+      const next = prev.slice()
+      const [item] = next.splice(idx, 1)
+      next.splice(idx - 1, 0, item)
+      return next
+    })
+  }
+
+  function moveDown(id: string) {
+    setPeople((prev) => {
+      const idx = prev.findIndex((p) => p.id === id)
+      if (idx === -1 || idx >= prev.length - 1) return prev
+      const next = prev.slice()
+      const [item] = next.splice(idx, 1)
+      next.splice(idx + 1, 0, item)
+      return next
+    })
+  }
 
   return (
     <div>
@@ -109,14 +136,24 @@ export function App() {
         </div>
       </div>
 
+      <div className="row">
+        <label>編集モード</label>
+        <input
+          id="opmode"
+          type="checkbox"
+          checked={opMode}
+          onChange={(e) => setOpMode(e.target.checked)}
+        />
+      </div>
+
       <div className="small muted">{people.length ? `${people.length} 人物が選択されています` : ''}</div>
 
-      <Results years={years} people={people} />
+      <Results years={years} people={people} opMode={opMode} onRemove={removePerson} onMoveUp={moveUp} onMoveDown={moveDown} />
     </div>
   )
 }
 
-function Results({ years, people }: { years: number[]; people: Person[] }) {
+function Results({ years, people, opMode, onRemove, onMoveUp, onMoveDown }: { years: number[]; people: Person[]; opMode: boolean; onRemove: (id: string) => void; onMoveUp: (id: string) => void; onMoveDown: (id: string) => void }) {
   if (!years.length || !people.length) return <div className="muted">年と人物を入力してください</div>
   return (
     <table>
@@ -131,9 +168,18 @@ function Results({ years, people }: { years: number[]; people: Person[] }) {
         </tr>
       </thead>
       <tbody>
-        {people.map((p) => (
+        {people.map((p, i) => (
           <tr key={p.id}>
-            <th>{p.label}</th>
+            <th>
+              <div>{p.label}</div>
+              {opMode && (
+                <div className="controls small">
+                  <button className="btn-icon" title="上へ" onClick={() => onMoveUp(p.id)} disabled={i === 0}>↑</button>
+                  <button className="btn-icon" title="下へ" onClick={() => onMoveDown(p.id)} disabled={i === people.length - 1}>↓</button>
+                  <button className="btn-icon" title="削除" onClick={() => onRemove(p.id)}>削除</button>
+                </div>
+              )}
+            </th>
             <td>{yearString(p.birth)}</td>
             <td>{formatDeath(p)}</td>
             {years.map((y) => {
