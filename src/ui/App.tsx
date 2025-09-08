@@ -15,8 +15,9 @@ function parseYears(input: string): number[] {
 }
 
 export function App() {
-  const [yearsInput, setYearsInput] = useState('1980, 2000, 2024')
-  const [years, setYears] = useState<number[]>([])
+  const defaultYears = '1980, 2000, 2024'
+  const [yearsInput, setYearsInput] = useState(defaultYears)
+  const [years, setYears] = useState<number[]>(() => parseYears(defaultYears))
   const [people, setPeople] = useState<Person[]>([])
 
   // react-select does async loading; no manual suggestion state needed
