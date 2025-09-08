@@ -7,12 +7,13 @@ export type Cell =
 
 export function parseWikidataTime(time: string | undefined | null): DateParts | null {
   if (!time) return null
-  // Wikidata time format example: "+1951-06-23T00:00:00Z"
-  const m = time.match(/^[+\-]?(\d{1,16})-(\d{2})-(\d{2})T/)
+  // Wikidata time format example: "+1951-06-23T00:00:00Z" or "-0043-00-00T00:00:00Z" (BCE)
+  const m = time.match(/^([+\-])?(\d{1,16})-(\d{2})-(\d{2})T/)
   if (!m) return null
-  const year = Number(m[1])
-  const month = Number(m[2])
-  const day = Number(m[3])
+  const sign = m[1] === '-' ? -1 : 1
+  const year = sign * Number(m[2])
+  const month = Number(m[3])
+  const day = Number(m[4])
   return { year, month, day }
 }
 

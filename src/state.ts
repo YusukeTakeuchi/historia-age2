@@ -16,7 +16,7 @@ export function setYearsFromInput(input: string) {
     .map((s) => s.trim())
     .filter(Boolean)
     .map((s) => Number(s))
-    .filter((n) => Number.isFinite(n) && n > 0)
+    .filter((n) => Number.isFinite(n))
   state.years = Array.from(new Set(ys)).sort((a, b) => a - b)
 }
 
@@ -25,4 +25,3 @@ export function addPersons(newOnes: Person[]) {
   for (const p of newOnes) byId.set(p.id, p)
   state.persons = Array.from(byId.values())
 }
-

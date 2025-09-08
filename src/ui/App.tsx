@@ -10,7 +10,7 @@ function parseYears(input: string): number[] {
     .map((s) => s.trim())
     .filter(Boolean)
     .map((s) => Number(s))
-    .filter((n) => Number.isFinite(n) && n > 0)
+    .filter((n) => Number.isFinite(n))
   return Array.from(new Set(ys)).sort((a, b) => a - b)
 }
 
@@ -66,7 +66,7 @@ export function App() {
     <div>
       <div className="row">
         <label>年（カンマ区切り）</label>
-        <input value={yearsInput} onChange={(e) => setYearsInput(e.target.value)} size={40} placeholder="1980, 2000, 2024" />
+        <input value={yearsInput} onChange={(e) => setYearsInput(e.target.value)} size={40} placeholder="例: 1980, 2000, 2024, -43 (BCE 44)" />
         <button onClick={() => setYears(parseYears(yearsInput))}>反映</button>
         <span id="years-pills">{pills}</span>
       </div>
