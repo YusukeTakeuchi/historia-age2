@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Person } from '../types'
 import { searchPersons, getPersons, type Suggestion } from '../wikidata'
-import { cellFor, formatCell, yearString } from '../domain'
+import { cellFor, formatCell, yearString, ageAtDate } from '../domain'
 
 function parseYears(input: string): number[] {
   const ys = input
@@ -115,7 +115,7 @@ function Results({ years, people }: { years: number[]; people: Person[] }) {
           <tr key={p.id}>
             <th>{p.label}</th>
             <td>{yearString(p.birth)}</td>
-            <td>{yearString(p.death)}</td>
+            <td>{formatDeath(p)}</td>
             {years.map((y) => {
               const c = cellFor(p, y)
               return <td key={y}>{formatCell(c)}</td>
@@ -125,4 +125,14 @@ function Results({ years, people }: { years: number[]; people: Person[] }) {
       </tbody>
     </table>
   )
+}
+
+function formatDeath(p: Person): string {
+  if (!p.death) return '—'
+  const y = yearString(p.death)
+  if (p.birth) {
+    const a = ageAtDate(p.birth, p.death)
+    return `${y}（享年${a}）`
+  }
+  return y
 }

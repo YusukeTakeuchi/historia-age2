@@ -56,11 +56,11 @@ export function formatCell(cell: Cell): string {
     case 'alive':
       return `${cell.age}歳`
     case 'dead':
-      return `没後${cell.yearsSince}年（享年${cell.ageAtDeath}）`
+      // 享年は没年の列でのみ表示する仕様。
+      return `没後${cell.yearsSince}年`
   }
 }
 
 export function yearString(d?: DateParts | null): string {
   return d && Number.isFinite(d.year) ? String(d.year) : '—'
 }
-
