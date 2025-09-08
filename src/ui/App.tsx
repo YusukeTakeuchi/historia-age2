@@ -112,8 +112,8 @@ function Results({ years, people }: { years: number[]; people: Person[] }) {
       <thead>
         <tr>
           <th>人物\年</th>
-          <th>生年</th>
-          <th>没年</th>
+          <th className="th-birth">生年</th>
+          <th className="th-death">没年</th>
           {years.map((y) => (
             <th key={y}>{y}</th>
           ))}
