@@ -5,6 +5,7 @@ export function Results({ years, people, opMode, onRemove, onMoveUp, onMoveDown 
   if (!years.length || !people.length) return <div className="muted">年と人物を入力してください</div>
   const canCtrl = Boolean(opMode && onRemove && onMoveUp && onMoveDown)
   return (
+    <div className="table-wrap">
     <table>
       <thead>
         <tr>
@@ -43,6 +44,7 @@ export function Results({ years, people, opMode, onRemove, onMoveUp, onMoveDown 
         ))}
       </tbody>
     </table>
+    </div>
   )
 }
 
@@ -76,4 +78,3 @@ function cellClass(cell: Cell): string {
       return 'cell-dead'
   }
 }
-

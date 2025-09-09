@@ -110,7 +110,7 @@ export function App() {
 
       <div className="row" style={{ alignItems: 'flex-start' }}>
         <label style={{ marginTop: 6 }}>人物検索</label>
-        <div style={{ width: 400 }}>
+        <div style={{ width: 'min(400px, 100%)' }}>
           <AsyncSelect
             cacheOptions
             defaultOptions={false}
@@ -150,4 +150,3 @@ export function App() {
     </div>
   )
 }
-
