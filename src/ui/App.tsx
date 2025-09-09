@@ -90,6 +90,23 @@ export function App() {
 
   return (
     <div>
+      <details className="help" open>
+        <summary>使い方</summary>
+        <div className="small">
+          <ul>
+            <li>年はカンマ区切りで複数入力できます。Enter または「反映」で適用。負の年（例: -43）は紀元前44年を意味します。</li>
+            <li>人物は検索して候補から選択します。Wikidata の人物（人間）のみが対象です。</li>
+            <li>表は 行=人物 / 列=年 です。生年・没年の列を含み、没年にのみ「（享年N）」が表示されます。</li>
+            <li>セルの色で状態を示します（下の凡例）。スマホでは横にスクロールできます。</li>
+            <li>「編集モード」をオンにすると、人物の削除・並び替えができます。</li>
+          </ul>
+          <div className="legend">
+            <span className="legend-item"><span className="swatch unborn"/> 未誕生</span>
+            <span className="legend-item"><span className="swatch alive"/> 生存</span>
+            <span className="legend-item"><span className="swatch dead"/> 没後</span>
+          </div>
+        </div>
+      </details>
       <div className="row">
         <label>年（カンマ区切り）</label>
         <input
