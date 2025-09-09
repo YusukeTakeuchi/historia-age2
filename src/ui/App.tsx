@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import AsyncSelect from 'react-select/async'
 import type { Person } from '../types'
 import { searchPersons, getPersons, type Suggestion } from '../wikidata'
-import { cellFor, formatCell, yearString, ageAtDate, type Cell } from '../domain'
+import { Results } from './Results'
 
 function parseYears(input: string): number[] {
   const ys = input
@@ -20,8 +20,6 @@ export function App() {
   const [years, setYears] = useState<number[]>(() => parseYears(defaultYears))
   const [people, setPeople] = useState<Person[]>([])
   const [opMode, setOpMode] = useState(false)
-
-  // react-select does async loading; no manual suggestion state needed
 
   const pills = useMemo(() => years.map((y) => (
     <span key={y} className="pill">{y}</span>
@@ -153,67 +151,3 @@ export function App() {
   )
 }
 
-function Results({ years, people, opMode, onRemove, onMoveUp, onMoveDown }: { years: number[]; people: Person[]; opMode: boolean; onRemove: (id: string) => void; onMoveUp: (id: string) => void; onMoveDown: (id: string) => void }) {
-  if (!years.length || !people.length) return <div className="muted">年と人物を入力してください</div>
-  return (
-    <table>
-      <thead>
-        <tr>
-          <th>人物\年</th>
-          <th className="th-birth">生年</th>
-          <th className="th-death">没年</th>
-          {years.map((y) => (
-            <th key={y}>{y}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {people.map((p, i) => (
-          <tr key={p.id}>
-            <th>
-              <div>{p.label}</div>
-              {opMode && (
-                <div className="controls small">
-                  <button className="btn-icon" title="上へ" onClick={() => onMoveUp(p.id)} disabled={i === 0}>↑</button>
-                  <button className="btn-icon" title="下へ" onClick={() => onMoveDown(p.id)} disabled={i === people.length - 1}>↓</button>
-                  <button className="btn-icon" title="削除" onClick={() => onRemove(p.id)}>削除</button>
-                </div>
-              )}
-            </th>
-            <td>{yearString(p.birth)}</td>
-            <td>{formatDeath(p)}</td>
-            {years.map((y) => {
-              const c = cellFor(p, y)
-              return (
-                <td key={y} className={cellClass(c)}>
-                  {formatCell(c)}
-                </td>
-              )
-            })}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  )
-}
-
-function formatDeath(p: Person): string {
-  if (!p.death) return '—'
-  const y = yearString(p.death)
-  if (p.birth) {
-    const a = ageAtDate(p.birth, p.death)
-    return `${y}（享年${a}）`
-  }
-  return y
-}
-
-function cellClass(cell: Cell): string {
-  switch (cell.kind) {
-    case 'unborn':
-      return 'cell-unborn'
-    case 'alive':
-      return 'cell-alive'
-    case 'dead':
-      return 'cell-dead'
-  }
-}
